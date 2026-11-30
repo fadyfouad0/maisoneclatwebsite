@@ -276,6 +276,8 @@ html.lo-dark .d3 .d3-bar{opacity:0!important;transform:translateY(-110%)!importa
 .tr{position:absolute;inset:0;overflow:hidden;color:#F4EFE7;background:#0d0907 url(assets/tour/poster-d.jpg) 50% 50%/cover no-repeat}
 .ph .tr{background-image:url(assets/tour/poster-p.jpg)}
 .tr-v{opacity:0;transition:opacity .4s;backface-visibility:hidden}
+.tr-cs{opacity:0;transition:opacity .4s}
+.tr-ok .tr-cs{opacity:1}
 .tr-ok .tr-v{opacity:1}
 /* fine moving film grain, laid over the footage instead of baked into it */
 .tr-gr{position:absolute;inset:-60px;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:trgrain .9s steps(6) infinite}
@@ -380,6 +382,7 @@ html.lo-dark .d3 .d3-bar{opacity:0!important;transform:translateY(-110%)!importa
   function load(o){
     var set = o.sec.closest('.ph') ? 'p' : 'd';
     if (o.set === set) return; o.set = set;
+    if (set === 'p') return sheets(o);             /* phones: every frame from image sheets, drawn by the scroll */
     var v = o.v;
     v.muted = true; v.playsInline = true;
     v.poster = 'assets/tour/poster-' + set + '.jpg';
@@ -389,8 +392,53 @@ html.lo-dark .d3 .d3-bar{opacity:0!important;transform:translateY(-110%)!importa
     /* some phones only decode after a play call: start and stop at once */
     var p = v.play(); if (p && p.then) p.then(function(){ v.pause(); }).catch(function(){});
   }
+  /* ---- phones: phone browsers often refuse to show a paused video's frames, so the film comes as image sheets ---- */
+  var SH = { n: 468, per: 24, cols: 6, fw: 432, fh: 598, count: 20 };
+  function sheets(o){
+    o.mode = 'sheet'; o.v.style.display = 'none'; o.v.removeAttribute('src');
+    var c = document.createElement('canvas'); c.className = 'tr-c tr-cs'; c.setAttribute('aria-hidden', 'true');
+    o.v.parentNode.insertBefore(c, o.v); o.c = c; o.ctx = c.getContext('2d'); o.imgs = []; o.last = -1;
+    var order = [0]; for (var i = 1; i < SH.count; i++) order.push(i);
+    var k = 0, live = 0;
+    (function next(){
+      while (live < 3 && k < order.length) {
+        (function(si){
+          var im = new Image(); im.decoding = 'async'; live++;
+          im.onload = function(){ o.imgs[si] = im; live--; o.last = -1; if (si === 0) o.el.classList.add('tr-ok'); next(); };
+          im.onerror = function(){ live--; next(); };
+          im.src = 'assets/tour/m/s' + ('0' + si).slice(-2) + '.webp';
+        })(order[k++]);
+      }
+    })();
+  }
+  function frameAt(o, i){
+    var si = Math.floor(i / SH.per);
+    for (var d = 0; d <= SH.count; d++) {           /* nearest loaded sheet, so it never goes blank while loading */
+      if (o.imgs[si - d]) return { im: o.imgs[si - d], c: d ? SH.per - 1 : i % SH.per };
+      if (o.imgs[si + d]) return { im: o.imgs[si + d], c: d ? 0 : i % SH.per };
+    }
+    return null;
+  }
+  function blit(o, i, a){
+    var f = frameAt(o, i); if (!f) return;
+    var W = o.c.width, H = o.c.height, s = Math.max(W / SH.fw, H / SH.fh), w = SH.fw * s, h = SH.fh * s;
+    o.ctx.globalAlpha = a;
+    o.ctx.drawImage(f.im, (f.c % SH.cols) * SH.fw, Math.floor(f.c / SH.cols) * SH.fh, SH.fw, SH.fh, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  function drawSheet(o, f){
+    var r = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(o.c.clientWidth * r), H = Math.round(o.c.clientHeight * r);
+    if (o.c.width !== W || o.c.height !== H) { o.c.width = W; o.c.height = H; o.last = -1; }
+    var x = f * (SH.n - 1), i = Math.floor(x), fr = x - i, key = Math.round(x * 8);
+    if (key === o.last) return; o.last = key;
+    o.ctx.imageSmoothingEnabled = true; o.ctx.imageSmoothingQuality = 'high';
+    blit(o, i, 1);
+    if (fr > .06 && i + 1 < SH.n) blit(o, i + 1, fr);  /* blend into the next frame, so the walk never steps */
+    o.ctx.globalAlpha = 1;
+  }
+
   var FPS = 24;
   function seek(o, f){
+    if (o.mode === 'sheet') return drawSheet(o, f);
     var v = o.v; if (!v.paused) v.pause();          /* the scroll is the only thing that moves it */
     if (!o.dur || v.readyState < 1) return;
     /* step only to whole frames, and only when the frame changes: no in-between seeks, so no shimmer when the scroll settles */
