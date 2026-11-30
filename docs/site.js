@@ -334,8 +334,68 @@
     return t ? t.content.firstElementChild : null;
   }
 
-  function renderGrids() {
-    var list = sorted(pool().filter(matches));
+  /* load more: 16 pieces at a time. The count is kept for this visit, so coming
+     back from a piece lands on the same list with the same pieces loaded. */
+  var STEP = 16, lmN = STEP, LM_KEY = 'maison-eclat.more.' + PAGE;
+  function lmSig() { return JSON.stringify([state.q, state.av, state.mat, state.sort, state.col]); }
+  function lmSave() { try { sessionStorage.setItem(LM_KEY, JSON.stringify({ n: lmN, s: lmSig() })); } catch (e) {} }
+  function isBack() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      return nav ? nav.type === 'back_forward' : !!(performance.navigation && performance.navigation.type === 2);
+    } catch (e) { return false; }
+  }
+  function lmBackScroll() {
+    if (!isBack() || location.hash) return;
+    var y = 0; try { y = +(sessionStorage.getItem(LM_KEY + '.y') || 0); } catch (e) {}
+    if (!y) return;
+    var go = function () { try { window.scrollTo(0, y); } catch (e) {} };
+    go(); if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+  }
+  function lmRestore() {
+    if (!isBack()) return;
+    try { var o = JSON.parse(sessionStorage.getItem(LM_KEY) || 'null'); if (o && o.s === lmSig() && o.n > STEP) lmN = o.n; } catch (e) {}
+  }
+  function lmBox(grid, ph) {
+    var box = grid.nextElementSibling;
+    if (box && box.classList.contains('lm')) return box;
+    box = document.createElement('div'); box.className = 'lm';
+    box.innerHTML = '<p class="lm-c" aria-live="polite"></p><span class="lm-bar" aria-hidden="true"><i></i></span>'
+      + '<button type="button" class="' + (ph ? 'btn out lm-b' : 'd3-btn out lm-b') + '"><span>Load more</span>'
+      + '<svg aria-hidden="true" width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5.5 0v10M1 5.5l4.5 4.5L10 5.5"/></svg></button>';
+    grid.parentNode.insertBefore(box, grid.nextSibling);
+    on($('.lm-b', box), 'click', loadMore);
+    return box;
+  }
+  function paintMore(total) {
+    [['.d3 .d3-grid', 0], ['.ph .g2', 1]].forEach(function (pair) {
+      var grid = $(pair[0]); if (!grid) return;
+      var box = lmBox(grid, pair[1]), n = Math.min(lmN, total);
+      box.hidden = !(total > STEP);
+      txt($('.lm-c', box), 'Showing ' + n + ' of ' + total + (total === 1 ? ' piece' : ' pieces'));
+      $('.lm-bar i', box).style.width = (total ? n / total * 100 : 0) + '%';
+      $('.lm-b', box).hidden = !(n < total);
+      box.classList.toggle('lm-end', n >= total);
+    });
+  }
+  function loadMore() {
+    var list = sorted(pool().filter(matches)), from = lmN;
+    lmN = Math.min(lmN + STEP, list.length);
+    var add = list.slice(from, lmN), dGrid = $('.d3 .d3-grid'), pGrid = $('.ph .g2');
+    var td = tplNode('t-card-d'), tp = tplNode('t-card-p'), firstD = null, firstP = null;
+    add.forEach(function (p, i) {
+      if (dGrid && td) { var a = fillCardD(td.cloneNode(true), p); a.classList.add('lm-new'); a.style.setProperty('--i', i); dGrid.appendChild(a); if (!firstD) firstD = a; }
+      if (pGrid && tp) { var b = fillCardP(tp.cloneNode(true), p); b.classList.add('lm-new'); b.style.setProperty('--i', i); pGrid.appendChild(b); if (!firstP) firstP = b; }
+    });
+    paintMore(list.length); paintSaved(); lmSave();
+    /* keyboard and screen reader users continue from the first new piece */
+    var f = phoneView() ? firstP : (firstD && ($('.d3-cell', firstD) || firstD));
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+  }
+
+  function renderGrids(keep) {
+    if (keep !== true) { lmN = STEP; lmSave(); }
+    var all = sorted(pool().filter(matches)), list = all.slice(0, lmN);
     var dGrid = $('.d3 .d3-grid'), pGrid = $('.ph .g2');
     var td = tplNode('t-card-d'), tp = tplNode('t-card-p');
     if (dGrid && td) {
@@ -348,6 +408,8 @@
       pGrid.innerHTML = '';
       list.forEach(function (p) { pGrid.appendChild(fillCardP(tp.cloneNode(true), p)); });
     }
+    paintMore(all.length);
+    list = all;
     var none = $('.sh-none'); show(none, list.length === 0 && pool().length > 0);
     emptyCategory(pool().length === 0);
     syncSheet(list.length);
@@ -951,10 +1013,12 @@
 
   /* ------------------------------------------------- the hero film and the top bar */
   function playFilms() {
-    var vids = $$('video');
+    var vids = $$('video:not(.tr-v)');   /* the house tour video is moved by the scroll, never played */
     if (!vids.length) return;
+    function shown(v) { return v.offsetParent !== null || getComputedStyle(v).position === 'fixed'; }
     function nudge() {
       vids.forEach(function (v) {
+        if (!shown(v)) return;
         v.muted = true; v.defaultMuted = true; v.playsInline = true;
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
         var p = v.play();
@@ -967,14 +1031,22 @@
       on(v, 'canplay', nudge);
     });
     on(document, 'visibilitychange', function () { if (!document.hidden) nudge(); });
-    /* a phone that still holds off starts on the first touch */
+    /* Safari in Low Power Mode, or with autoplay limited, holds off until the visitor does something:
+       start on the first touch, click, key or scroll, and again whenever the page comes back */
+    var EVS = ['touchstart', 'pointerdown', 'click', 'keydown', 'scroll', 'wheel'];
     function once() {
       nudge();
-      document.removeEventListener('touchstart', once);
-      document.removeEventListener('click', once);
+      if (vids.every(function (v) { return !shown(v) || !v.paused; })) EVS.forEach(function (ev) { window.removeEventListener(ev, once); });
     }
-    document.addEventListener('touchstart', once, { passive: true });
-    document.addEventListener('click', once);
+    EVS.forEach(function (ev) { window.addEventListener(ev, once, { passive: true }); });
+    on(window, 'pageshow', nudge);
+    on(window, 'resize', nudge);
+    on(window, 'focus', nudge);
+    vids.forEach(function (v) {
+      /* a stalled or paused film picks up again instead of freezing on a frame */
+      on(v, 'stalled', nudge);
+      on(v, 'pause', function () { if (!document.hidden) setTimeout(function () { if (v.paused) nudge(); }, 400); });
+    });
   }
 
   function stickyBar() {
@@ -984,7 +1056,9 @@
     bar.style.transform = ''; bar.style.opacity = '';
     var hero = $('#d3-hero') || $('.hero3');
     function at() {
-      var past = hero ? hero.getBoundingClientRect().bottom <= 2
+      /* the section after the hero may slide up over it, so follow that section's top edge, not the hero's bottom */
+      var nx = hero && hero.nextElementSibling;
+      var past = hero ? (nx ? nx.getBoundingClientRect().top <= 2 : hero.getBoundingClientRect().bottom <= 2)
                       : (window.pageYOffset || document.documentElement.scrollTop) > 80;
       bar.classList.toggle('on', past);
       bar.setAttribute('aria-hidden', past ? 'false' : 'true');
@@ -1032,7 +1106,15 @@
     /* the browser otherwise restores where you were on this page last time */
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
     if (location.hash) return;   /* an anchor still wins */
+    /* the grid pages are the exception: coming back from a piece returns to the same spot */
+    var back = false, y = 0;
+    if (hasGrid()) {
+      on(window, 'pagehide', function () { try { sessionStorage.setItem(LM_KEY + '.y', String(Math.round(window.scrollY))); } catch (e) {} });
+      back = isBack();
+      try { y = +(sessionStorage.getItem(LM_KEY + '.y') || 0); } catch (e) {}
+    }
     function top() {
+      if (back && y) { try { window.scrollTo(0, y); } catch (e) {} return; }
       try { window.scrollTo(0, 0); } catch (e) {}
       [document.scrollingElement, document.documentElement, document.body].forEach(function (n) {
         if (n && n.scrollTop) n.scrollTop = 0;
@@ -1075,7 +1157,7 @@
       paintSaved();
       statementCards();
       if (PAGE === 'piece') piecePage();
-      else if (hasGrid() && ($('.d3-grid') || $('.ph .g2'))) { wireFilters(); renderGrids(); }
+      else if (hasGrid() && ($('.d3-grid') || $('.ph .g2'))) { wireFilters(); lmRestore(); renderGrids(true); lmBackScroll(); }
       if (location.hash === '#search' && hasGrid()) {
         if (phoneView()) openSheet(true);
         else { var q = $('#sh-q'); if (q) q.focus(); }

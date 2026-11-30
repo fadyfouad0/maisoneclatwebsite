@@ -1,0 +1,53 @@
+/* ================================================================ phone menu: the list in a sheet (M5)
+   Rises from the bottom over the page. Categories in big type, collections behind a +,
+   and four round actions right under the thumb. Phone only; the desktop menu is untouched. */
+.pms,.pms *,.pms *::before,.pms *::after{box-sizing:border-box}
+.pms{position:fixed;inset:0;z-index:960;visibility:hidden;font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#000;-webkit-font-smoothing:antialiased;transition:visibility 0s linear .6s}
+.pms.on{visibility:visible;transition:none}
+.pms a{color:inherit;text-decoration:none}
+.pms button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pms a{-webkit-tap-highlight-color:transparent}
+.pms-scr{position:absolute;inset:0;background:rgba(13,9,7,.45);opacity:0;transition:opacity .45s ease}
+.pms.on .pms-scr{opacity:1}
+.pms-sh{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 56px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;background:#F4EFE7;border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .6s cubic-bezier(.16,.84,.24,1)}
+.pms.on .pms-sh{transform:translateY(var(--dy,0px))}
+.pms.drag .pms-sh{transition:none}
+.pms-sh:focus{outline:none}
+.pms-gr{flex:none;display:grid;place-items:center;height:28px;cursor:grab;touch-action:none}
+.pms-gr i{display:block;width:40px;height:4px;border-radius:4px;background:rgba(0,0,0,.2)}
+.pms-h{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px 18px;touch-action:none}
+.pms-h h2{margin:0;font-weight:500;font-size:22px;letter-spacing:-.035em;line-height:1}
+.pms .pms-x{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:100px;font-size:13.5px}
+.pms-b{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 14px}
+.pms-r{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.12)}
+.pms-r > a{flex:1;display:flex;align-items:center;min-height:50px;font-weight:500;font-size:25px;letter-spacing:-.04em;line-height:1}
+.pms-r > a[aria-current="page"]::after{content:"";width:5px;height:5px;margin-left:10px;border-radius:50%;background:#51302C}
+.pms .pms-tg{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border-radius:50%}
+.pms-tg svg{transition:transform .45s cubic-bezier(.16,.84,.24,1)}
+.pms-tg[aria-expanded="true"] svg{transform:rotate(45deg)}
+.pms-sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.16,.84,.24,1)}
+.pms-sub.on{grid-template-rows:1fr}
+.pms-sub > div{overflow:hidden}
+.pms-sub a{display:flex;align-items:center;min-height:44px;padding-left:2px;font-size:15.5px;color:rgba(0,0,0,.7)}
+.pms-sub a:last-child{margin-bottom:8px}
+.pms-all{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px;border-bottom:1px solid #000}
+.pms-f{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(0,0,0,.12);background:#F4EFE7}
+.pms-f :is(a,button){display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0;font-size:12.5px;color:rgba(0,0,0,.75)}
+.pms-o{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#EDE6DB;color:#000}
+.pms-o.wa{background:#33251A;color:#F4EFE7}
+.pms :is(a,button):focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
+.pms .rv{opacity:0;transform:translateY(12px)}
+.pms.on .rv{animation:pmsIn .6s cubic-bezier(.16,.84,.24,1) forwards;animation-delay:calc(.16s + var(--d,0) * 40ms)}
+@keyframes pmsIn{to{opacity:1;transform:none}}
+html.pms-lock,html.pms-lock body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pms,.pms *{transition:none!important;animation:none!important}.pms .rv{opacity:1;transform:none}}
+/* wider than a phone (a tablet, or the site in a narrow window): a side panel from the left instead of a sheet */
+@media (min-width:600px){
+  .pms-sh{top:0;bottom:0;right:auto;width:min(440px,86vw);max-height:none;border-radius:0;transform:translateX(-102%);box-shadow:30px 0 60px -30px rgba(20,14,10,.4);padding-top:env(safe-area-inset-top,0px)}
+  .pms.on .pms-sh{transform:translateX(var(--dx,0px))}
+  .pms-gr{display:none}
+  .pms-h{height:76px;padding:0 14px 0 28px;border-bottom:1px solid rgba(0,0,0,.12)}
+  .pms-b{padding:14px 28px 18px}
+  .pms-r > a{min-height:56px;font-size:27px}
+  .pms-f{padding:16px 22px calc(18px + env(safe-area-inset-bottom,0px))}
+}

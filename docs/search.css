@@ -1,0 +1,88 @@
+/* ================================================================ search pop-up
+   Opens from the nav search on every page: suggestions and pieces before typing, live results while typing. */
+.srp-scrim{position:fixed;inset:0;z-index:950;background:rgba(20,14,10,.34);opacity:0;pointer-events:none;transition:opacity .45s ease;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.srp-open .srp-scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.srp{position:fixed;left:0;right:0;top:0;z-index:951;max-height:min(88vh,860px);display:flex;flex-direction:column;background:#FBF8F3;color:#000;font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;box-shadow:0 40px 80px -40px rgba(20,14,10,.45);transform:translateY(-104%);visibility:hidden;transition:transform .6s cubic-bezier(.16,.84,.24,1),visibility 0s linear .6s;padding-top:env(safe-area-inset-top,0px)}
+.srp-open .srp{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.16,.84,.24,1)}
+.srp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.srp a{color:inherit;text-decoration:none}
+.srp-in{width:100%;max-width:1440px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px),2.8vw);padding-right:max(16px,env(safe-area-inset-right,0px),2.8vw)}
+
+.srp,.srp *,.srp *::before,.srp *::after{box-sizing:border-box}
+
+/* the field */
+.srp-top{display:flex;align-items:center;gap:20px;padding-top:30px;padding-bottom:6px}
+.srp-f{position:relative;flex:1;display:flex;align-items:center;gap:18px;padding-bottom:16px}
+.srp-f svg{flex:none;opacity:.7}
+.srp-f::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#000;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.16,.84,.24,1) .18s}
+.srp-open .srp-f::after{transform:scaleX(1)}
+.srp-q{flex:1;min-width:0;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:400;font-size:clamp(28px,3.4vw,52px);line-height:1.1;letter-spacing:-.04em;color:#000;outline:none;-webkit-appearance:none;appearance:none}
+.srp-q::placeholder{color:rgba(0,0,0,.28)}
+.srp-q::-webkit-search-cancel-button{display:none}
+.srp-clr{font-size:13.5px;color:rgba(0,0,0,.5)}
+.srp-clr:hover{color:#000}
+.srp-clr[hidden]{display:none}
+.srp-x{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(0,0,0,.2)!important;border-radius:50%;flex:none;transition:background .3s,color .3s,border-color .3s}
+.srp-x:hover{background:#000;color:#FBF8F3;border-color:#000!important}
+
+/* body */
+.srp-b{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-top:26px;padding-bottom:40px}
+.srp-k{display:block;margin:0 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.5)}
+.srp-sug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
+.srp .srp-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:100px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);font-size:14px;transition:background .3s,color .3s,box-shadow .3s}
+.srp-chip:hover{background:#33251A;color:#F4EFE7;box-shadow:inset 0 0 0 1px #33251A}
+.srp-chip.rc::before{content:"";width:12px;height:12px;background:currentColor;opacity:.5;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Ccircle cx='6' cy='6' r='4.8'/%3E%3Cpath d='M6 3.4V6l1.8 1.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Ccircle cx='6' cy='6' r='4.8'/%3E%3Cpath d='M6 3.4V6l1.8 1.2'/%3E%3C/svg%3E") center/contain no-repeat}
+.srp-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.srp-all{display:inline-flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid #000;padding-bottom:2px;white-space:nowrap}
+.srp-all svg{transition:transform .4s cubic-bezier(.16,.84,.24,1)}
+.srp-all:hover svg{transform:translateX(4px)}
+.srp-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.srp-c{display:block;min-width:0}
+.srp-t{position:relative;display:block;aspect-ratio:4 / 5;background:#EDE6DB;overflow:hidden;transition:background .5s ease}
+.srp-t img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;transition:transform 1.1s cubic-bezier(.16,.84,.24,1)}
+.srp-c:hover .srp-t{background:#E5D9C8}
+.srp-c:hover .srp-t img{transform:scale(1.05)}
+.srp-lb{position:absolute;left:12px;top:10px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.5)}
+.srp-c b{display:block;margin-top:10px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srp-c small{display:block;font-size:13px;color:rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srp-c em{display:block;margin-top:2px;font-style:normal;font-size:13px;font-variant-numeric:tabular-nums}
+.srp-c mark{background:none;color:#51302C;box-shadow:inset 0 -1px 0 currentColor}
+.srp-c.kb .srp-t{box-shadow:inset 0 0 0 1.5px #000}
+.srp-none{padding:20px 0 10px}
+.srp-none b{display:block;font-weight:500;font-size:22px;letter-spacing:-.03em}
+.srp-none p{margin:8px 0 0;color:rgba(0,0,0,.55)}
+
+/* staggered entrance */
+.srp .rv{opacity:0;transform:translateY(14px)}
+.srp-open .srp .rv{animation:srpIn .7s cubic-bezier(.16,.84,.24,1) forwards;animation-delay:calc(.28s + var(--d,0) * 45ms)}
+.srp .rv.now{animation:srpIn .55s cubic-bezier(.16,.84,.24,1) forwards;animation-delay:calc(var(--d,0) * 35ms)}
+@keyframes srpIn{to{opacity:1;transform:none}}
+
+.srp :focus-visible{outline:1.5px solid #000;outline-offset:3px}
+.srp-q:focus-visible{outline:none}
+
+@media (max-width:1100px){.srp-g{grid-template-columns:repeat(4,minmax(0,1fr))}.srp-g .srp-c:nth-child(n+5){display:none}.srp-g.res .srp-c:nth-child(n+5){display:block}}
+@media (max-width:599px){
+  .srp{bottom:0;max-height:none}
+  .srp-top{padding-top:16px;gap:12px}
+  .srp-f{gap:12px;padding-bottom:12px}
+  .srp-q{font-size:26px}
+  .srp-x{width:38px;height:38px}
+  .srp-b{padding-top:20px}
+  .srp-sug{margin-bottom:28px}
+  .srp .srp-chip{height:36px;padding:0 14px;font-size:13.5px}
+  .srp-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 6px}
+  .srp-g .srp-c:nth-child(n+5){display:block}
+  .srp-hd .srp-all{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .srp,.srp-scrim,.srp-f::after{transition:none!important}
+  .srp .rv,.srp-open .srp .rv{animation:none!important;opacity:1;transform:none}
+}
+.srp-f{min-width:0}
+.srp-q{width:0}
+
+/* the collection page's own search field is gone: the pop-up is the one search.
+   The field stays in the page, hidden, so "See all results" can still filter the grid. */
+.d3 .sh-find{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;padding:0!important;margin:0!important;border:0!important}
+.d3 .sh-tools{border-bottom:0!important;padding:0!important}

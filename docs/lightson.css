@@ -1,0 +1,35 @@
+/* ================================================================ lights on
+   Right after the hero: three pieces lower on their cords and switch on in the dark,
+   then the light spreads from the middle one and the page turns cream. */
+.lo{position:relative;z-index:0;height:380vh;margin-top:-100vh;margin-top:-100svh;background:#0d0907;font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.lo *,.lo *::before,.lo *::after{box-sizing:border-box}
+.lo-pin{--f:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0d0907}
+.lo-fl{position:absolute;inset:0;background:#F4EFE7;clip-path:circle(calc(var(--f) * 150vmax) at 50% var(--fy,40%))}
+
+.lo-p{position:absolute;top:0;transform:translateX(-50%)}
+.lo-hg{position:relative;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.lo-cd{display:block;width:1px;background:color-mix(in srgb,rgba(0,0,0,.4) calc(var(--f) * 100%),rgba(244,239,231,calc(.3 + var(--l,0) * .35)))}
+.lo-cn{display:block;width:7px;height:3px;margin-top:-1px;border-radius:0 0 3px 3px;background:color-mix(in srgb,#33251A calc(var(--f) * 100%),rgba(244,239,231,.5))}
+.lo-gl{position:absolute;left:50%;width:240%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,206,150,.26),rgba(255,206,150,.08) 55%,rgba(255,206,150,0));opacity:calc(var(--l,0) * max(0, 1 - var(--f) * 2.5));pointer-events:none}
+.lo-p img{position:relative;display:block;width:auto;max-width:none;filter:brightness(calc(.28 + var(--l,0) * .78 - var(--f) * .06)) saturate(calc(.6 + var(--l,0) * .4)) drop-shadow(0 0 calc(var(--l,0) * (1 - var(--f)) * 18px) rgba(255,206,150,.45))}
+.lo-p a{display:block;color:inherit;text-decoration:none}
+.lo-nm{position:absolute;left:50%;top:100%;margin-top:14px;transform:translate(-50%,calc((1 - var(--n,0)) * 8px));white-space:nowrap;font-size:13.5px;letter-spacing:-.005em;color:#000;opacity:var(--n,0)}
+.lo-nm::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,.84,.24,1)}
+.lo-p a:hover .lo-nm::after,.lo-p a:focus-visible .lo-nm::after{transform:scaleX(1)}
+.lo-p a:focus-visible{outline:none}
+
+.lo-cap{position:absolute;left:0;right:0;bottom:8vh;text-align:center;padding:0 max(16px,env(safe-area-inset-left,0px),2.8vw);color:color-mix(in srgb,#000 calc(var(--f) * 100%),#F4EFE7)}
+.lo-cap h2{margin:0;font-weight:500;font-size:clamp(32px,4.4vw,72px);line-height:.96;letter-spacing:-.05em;text-wrap:balance}
+.lo-cap h2 span{display:inline-block;opacity:var(--w,0);transform:translateY(calc((1 - var(--w,0)) * .4em))}
+.lo-cap h2 span.lt{font-weight:300}
+.lo-cap p{margin:16px 0 0;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;opacity:calc(var(--s,0) * .6)}
+
+@media (max-width:599px){
+  .lo{height:340vh}
+  .lo-nm{font-size:12.5px;margin-top:10px}
+  .lo-cap{bottom:9vh}
+  .lo-cap h2{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){.lo{height:auto;margin-top:0}.lo-pin{position:relative}}
+/* the hero sits over the top of this section, so when it scrolls away this one is already in place, in the same dark */
+.d3 #d3-hero,.ph #ph-hero{position:relative;z-index:1}

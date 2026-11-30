@@ -1,0 +1,76 @@
+/* ================================================================ saved pieces: fine heart + side drawer
+   The heart keeps its count beside it, the card hearts lose their circle, and the list opens as a drawer. */
+
+/* nav heart: count as plain text beside the icon */
+.nb-sv{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:auto!important;padding:4px 2px!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.nb-sv svg{position:static!important;flex:none}
+.nb-sv svg path{fill:none!important;stroke:currentColor}
+.nb-sv sup{position:static!important;display:inline!important;min-width:0!important;height:auto!important;padding:0!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;font-size:13.5px!important;line-height:1!important;font-weight:400!important;transform:none!important;font-variant-numeric:tabular-nums;top:auto!important;right:auto!important;left:auto!important}
+.nb-sv:not(.on) sup{display:none!important}
+
+/* card and gallery hearts: no circle, no ring; saved fills bordeaux with a small pop */
+:is(.sv-b,.pc-sv,.gal-sv){background:none!important;box-shadow:none!important;border:0!important;outline:none}
+:is(.sv-b,.pc-sv,.gal-sv)::before,:is(.sv-b,.pc-sv,.gal-sv)::after{display:none!important}
+:is(.sv-b,.pc-sv,.gal-sv) svg path{fill:transparent!important;stroke:currentColor!important;stroke-width:1.25;transition:fill .25s ease,stroke .25s ease}
+:is(.sv-b,.pc-sv,.gal-sv)[aria-pressed="true"] svg path,:is(.sv-b,.pc-sv,.gal-sv).on svg path{fill:#51302C!important;stroke:#51302C!important}
+:is(.sv-b,.pc-sv,.gal-sv)[aria-pressed="true"] svg,:is(.sv-b,.pc-sv,.gal-sv).on svg{animation:svpop .45s cubic-bezier(.16,.84,.24,1)}
+:is(.sv-b,.pc-sv,.gal-sv):focus-visible{outline:1.5px solid #000!important;outline-offset:2px;border-radius:50%}
+@keyframes svpop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+
+/* the old tray is replaced by the drawer */
+.sv-bar{display:none!important}
+
+/* drawer */
+.svd-scrim{position:fixed;inset:0;z-index:900;background:rgba(20,14,10,.28);opacity:0;pointer-events:none;transition:opacity .45s ease}
+.svd-open .svd-scrim{opacity:1;pointer-events:auto}
+.svd{position:fixed;top:0;right:0;bottom:0;z-index:901;display:flex;flex-direction:column;width:min(440px,100vw);background:#FBF8F3;color:#000;font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;box-shadow:-30px 0 60px -30px rgba(20,14,10,.4);transform:translateX(102%);visibility:hidden;transition:transform .55s cubic-bezier(.16,.84,.24,1),visibility 0s linear .55s;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.svd-open .svd{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.16,.84,.24,1)}
+.svd button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.svd a{color:inherit;text-decoration:none}
+.svd-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:26px 28px 20px;border-bottom:1px solid rgba(0,0,0,.12)}
+.svd-h h2{margin:0;font-weight:500;font-size:26px;line-height:1;letter-spacing:-.035em}
+.svd-h h2 sup{margin-left:5px;font-size:13px;font-weight:400;letter-spacing:0;color:#51302C;vertical-align:1.1em;font-variant-numeric:tabular-nums}
+.svd-x{font-size:13.5px;color:rgba(0,0,0,.55)}
+.svd-x:hover{color:#000}
+.svd-l{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 28px}
+.svd-r{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid rgba(0,0,0,.1);transition:opacity .3s ease}
+.svd-r.gone{opacity:0}
+.svd-t{position:relative;display:block;aspect-ratio:4 / 5;background:#EDE6DB}
+.svd-t img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain}
+.svd-r a.svd-n{display:block;font-weight:500;font-size:17px;letter-spacing:-.015em;line-height:1.25}
+.svd-r a.svd-n:hover{color:#51302C}
+.svd-m{display:block;margin-top:2px;font-size:13.5px;color:rgba(0,0,0,.5)}
+.svd-p{display:block;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.svd .svd-rm{display:inline-block;margin-top:10px;font-size:13px;color:rgba(0,0,0,.5);border-bottom:1px solid transparent;padding-bottom:1px}
+.svd .svd-rm:hover{color:#000;border-bottom-color:currentColor}
+.svd-e{padding:40px 0}
+.svd-e b{display:block;font-weight:500;font-size:20px;letter-spacing:-.025em}
+.svd-e p{margin:8px 0 22px;color:rgba(0,0,0,.55);max-width:26em}
+.svd-f{padding:20px 28px 24px;border-top:1px solid rgba(0,0,0,.12);background:#FBF8F3}
+.svd-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;border-radius:100px;background:#33251A;color:#F4EFE7!important;font-size:15px;transition:background .3s ease}
+.svd-go:hover{background:#000}
+.svd-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.svd-all{display:inline-flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid #000;padding-bottom:2px}
+.svd-all svg{transition:transform .4s cubic-bezier(.16,.84,.24,1)}
+.svd-all:hover svg{transform:translateX(4px)}
+.svd-q{font-size:12.5px;color:rgba(0,0,0,.5)}
+.svd :focus-visible{outline:1.5px solid #000;outline-offset:3px}
+.svd-f[hidden]{display:none}
+@media (max-width:599px){
+  .svd{width:100vw;box-shadow:none}
+  .svd-h{padding:20px 18px 16px}
+  .svd-l{padding:2px 18px}
+  .svd-r{grid-template-columns:84px minmax(0,1fr);gap:14px}
+  .svd-f{padding:16px 18px 20px}
+}
+@media (prefers-reduced-motion:reduce){.svd,.svd-scrim,.svd-r{transition:none!important}:is(.sv-b,.pc-sv,.gal-sv) svg{animation:none!important}}
+.svd:focus{outline:none}
+.ph .bar .ic.svd-has{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 2px}
+.svd-pc{font-size:13.5px;line-height:1;font-variant-numeric:tabular-nums}
+.svd-pc:empty{display:none}
+
+/* "See the full list" as a secondary button under the main one */
+.svd-f .svd-row{flex-direction:column;align-items:stretch;gap:12px;margin-top:10px}
+.svd-f .svd-all{justify-content:center;gap:12px;width:100%;height:48px;padding:0;border:0;border-radius:100px;box-shadow:inset 0 0 0 1px rgba(51,37,26,.35);color:#33251A;font-size:14.5px;transition:background .3s ease,box-shadow .3s ease}
+.svd-f .svd-all:hover{background:rgba(51,37,26,.06);box-shadow:inset 0 0 0 1px #33251A}
+.svd-f .svd-q{text-align:center}
